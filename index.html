@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataWarehouse — Sénégal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:        #f7f6f2;
+  --bg2:       #efeee9;
+  --surface:   #ffffff;
+  --s2:        #faf9f6;
+  --border:    rgba(0,0,0,.08);
+  --border2:   rgba(0,0,0,.14);
+  --text:      #1a1a18;
+  --t2:        #5a5a52;
+  --t3:        #9a9a8e;
+  --green:     #1a6b3c;
+  --green-l:   #e8f5ee;
+  --green-m:   #2d9456;
+  --gold:      #c49a2e;
+  --gold-l:    #fdf6e3;
+  --gold-m:    #e8b535;
+  --red:       #c0392b;
+  --red-l:     #fdecea;
+  --blue:      #1a4a7a;
+  --blue-l:    #e8f0f8;
+  --r:         14px;
+  --r2:        8px;
+  --font:      'Plus Jakarta Sans', sans-serif;
+  --display:   'Playfair Display', serif;
+  --mono:      'JetBrains Mono', monospace;
+  --shadow:    0 2px 12px rgba(0,0,0,.08);
+  --shadow2:   0 8px 32px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;min-height:100vh;}
+
+/* ══════════════ ANIMATIONS ══════════════ */
+@keyframes fadeUp   { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+@keyframes pulse    { 0%,100%{opacity:1} 50%{opacity:.5} }
+@keyframes slideIn  { from{transform:translateX(-20px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes spin     { to{transform:rotate(360deg)} }
+@keyframes shimmer  { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+
+/* ══════════════ LOGIN ══════════════ */
+.login-page {
+  min-height:100vh; display:flex; align-items:stretch;
+}
+.login-left {
+  flex:1; background:var(--green);
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:60px; position:relative; overflow:hidden;
+  min-height:100vh;
+}
+.login-left::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse at 20% 80%, rgba(255,255,255,.07) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(196,154,46,.15) 0%, transparent 50%);
+}
+.login-left-pattern {
+  position:absolute; inset:0; opacity:.04;
+  background-image: repeating-linear-gradient(45deg, #fff 0, #fff 1px, transparent 0, transparent 50%);
+  background-size: 20px 20px;
+}
+.login-brand { position:relative; z-index:1; }
+.login-brand-logo {
+  width:52px; height:52px; border-radius:12px;
+  background:rgba(255,255,255,.15); backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.25);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-weight:500; font-size:18px; color:#fff;
+  margin-bottom:24px;
+}
+.login-brand-title {
+  font-family:var(--display); font-size:32px; color:#fff;
+  line-height:1.2; margin-bottom:10px;
+}
+.login-brand-sub { font-size:14px; color:rgba(255,255,255,.65); line-height:1.6; max-width:300px; }
+.login-stats { position:relative; z-index:1; display:flex; gap:32px; }
+.login-stat-val { font-family:var(--display); font-size:28px; color:#fff; margin-bottom:3px; }
+.login-stat-lbl { font-size:11px; color:rgba(255,255,255,.55); text-transform:uppercase; letter-spacing:.08em; }
+.login-right {
+  width:480px; display:flex; align-items:center; justify-content:center;
+  padding:48px 56px; background:var(--surface);
+}
+.login-form { width:100%; animation:fadeUp .4s ease; }
+.login-form-title { font-family:var(--display); font-size:26px; color:var(--text); margin-bottom:6px; }
+.login-form-sub { font-size:13px; color:var(--t2); margin-bottom:32px; }
+.field { margin-bottom:16px; }
+.field label { font-size:11px; font-weight:600; color:var(--t2); display:block; margin-bottom:6px; letter-spacing:.06em; text-transform:uppercase; }
+.field input {
+  width:100%; padding:13px 16px;
+  background:var(--bg); border:1.5px solid var(--border);
+  border-radius:var(--r2); color:var(--text); font-family:var(--font); font-size:14px;
+  transition:all .2s;
+}
+.field input:focus { outline:none; border-color:var(--green); background:#fff; box-shadow:0 0 0 4px var(--green-l); }
+.btn-login {
+  width:100%; padding:14px; margin-top:4px;
+  background:var(--green); border:none; border-radius:var(--r2);
+  color:#fff; font-family:var(--font); font-size:14px; font-weight:600;
+  cursor:pointer; transition:all .2s; letter-spacing:.02em;
+}
+.btn-login:hover { background:var(--green-m); transform:translateY(-1px); box-shadow:0 6px 20px rgba(26,107,60,.35); }
+.btn-login:disabled { background:var(--t3); cursor:not-allowed; transform:none; box-shadow:none; }
+.login-error { font-size:12px; color:var(--red); margin-top:10px; line-height:1.6; min-height:18px; }
+.demo-accounts { margin-top:28px; padding-top:24px; border-top:1px solid var(--border); }
+.demo-lbl { font-size:11px; color:var(--t3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; }
+.demo-btns { display:flex; gap:8px; }
+.demo-btn {
+  flex:1; padding:9px; border-radius:var(--r2);
+  border:1.5px solid var(--border); background:transparent;
+  color:var(--t2); font-size:12px; font-family:var(--font); cursor:pointer;
+  transition:all .2s; font-weight:500;
+}
+.demo-btn:hover { border-color:var(--green); color:var(--green); background:var(--green-l); }
+.port-config { margin-top:20px; padding:14px 16px; background:var(--bg); border-radius:var(--r2); border:1px solid var(--border); }
+.port-config-lbl { font-size:10px; font-weight:600; color:var(--t3); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+.port-row { display:flex; gap:8px; align-items:center; }
+.port-input { flex:1; padding:8px 12px; background:#fff; border:1.5px solid var(--border); border-radius:6px; color:var(--text); font-family:var(--mono); font-size:12px; }
+.port-input:focus { outline:none; border-color:var(--green); }
+.port-test { padding:8px 14px; border-radius:6px; border:1.5px solid var(--border); background:#fff; color:var(--t2); font-size:12px; font-family:var(--font); cursor:pointer; transition:all .2s; font-weight:500; }
+.port-test:hover { border-color:var(--green); color:var(--green); }
+.port-st { font-size:11px; padding:4px 10px; border-radius:20px; font-family:var(--mono); white-space:nowrap; }
+.port-st.ok  { background:var(--green-l); color:var(--green); border:1px solid rgba(26,107,60,.2); }
+.port-st.err { background:var(--red-l);   color:var(--red);   border:1px solid rgba(192,57,43,.2); }
+.port-st.chk { background:var(--bg2);     color:var(--t3);    border:1px solid var(--border); }
+
+/* ══════════════ APP LAYOUT ══════════════ */
+.app { display:none; min-height:100vh; }
+.app.show { display:flex; flex-direction:column; }
+
+/* ══════════════ TOPBAR ══════════════ */
+.topbar {
+  height:60px; background:var(--surface); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:0; padding:0;
+  position:sticky; top:0; z-index:200; box-shadow:0 1px 0 var(--border);
+}
+.topbar-brand {
+  width:220px; display:flex; align-items:center; gap:10px;
+  padding:0 20px; border-right:1px solid var(--border); height:100%;
+  flex-shrink:0;
+}
+.topbar-logo {
+  width:34px; height:34px; border-radius:8px;
+  background:var(--green); display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:12px; color:#fff; font-weight:500; flex-shrink:0;
+}
+.topbar-name { font-family:var(--display); font-size:15px; color:var(--text); line-height:1.2; }
+.topbar-sub  { font-size:10px; color:var(--t3); }
+.topbar-center { flex:1; display:flex; align-items:center; padding:0 20px; gap:4px; overflow-x:auto; }
+.topbar-right { display:flex; align-items:center; gap:10px; padding:0 20px; border-left:1px solid var(--border); height:100%; }
+.tb-step {
+  display:flex; align-items:center; gap:7px; padding:6px 14px; border-radius:20px;
+  font-size:12px; color:var(--t3); cursor:pointer; transition:all .2s; white-space:nowrap;
+  font-weight:500;
+}
+.tb-step:hover { background:var(--bg2); color:var(--text); }
+.tb-step.active { background:var(--green-l); color:var(--green); }
+.tb-step.done   { color:var(--t2); }
+.tb-step.done:hover { color:var(--green); }
+.tb-num {
+  width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:10px; font-family:var(--mono); border:1.5px solid currentColor; transition:all .2s;
+  flex-shrink:0;
+}
+.tb-step.active .tb-num { background:var(--green); border-color:var(--green); color:#fff; }
+.tb-step.done .tb-num   { background:var(--green-l); border-color:var(--green); color:var(--green); }
+.tb-sep { color:var(--t3); font-size:11px; flex-shrink:0; }
+.user-chip {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 12px; border-radius:20px; background:var(--bg);
+  border:1px solid var(--border);
+}
+.user-avatar {
+  width:26px; height:26px; border-radius:50%; background:var(--green);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:#fff; font-weight:600;
+}
+.user-name  { font-size:12px; font-weight:500; }
+.user-role  { font-size:10px; color:var(--t3); }
+.badge-admin { padding:2px 8px; border-radius:10px; background:var(--gold-l); color:var(--gold); font-size:10px; font-weight:600; border:1px solid rgba(196,154,46,.25); }
+.btn-icon {
+  width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  border:1.5px solid var(--border); background:transparent; cursor:pointer; transition:all .2s; color:var(--t2);
+  font-size:16px;
+}
+.btn-icon:hover { border-color:var(--border2); background:var(--bg2); color:var(--text); }
+.btn-icon.danger:hover { border-color:var(--red); color:var(--red); background:var(--red-l); }
+
+/* ══════════════ MAIN ══════════════ */
+.main { flex:1; max-width:1000px; width:100%; margin:0 auto; padding:32px 24px; }
+.sec { display:none; }
+.sec.active { display:block; animation:fadeUp .3s ease; }
+
+/* ══════════════ SECTION HEADER ══════════════ */
+.sh {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  margin-bottom:28px; padding-bottom:20px; border-bottom:2px solid var(--border);
+}
+.sh-left {}
+.sh-step { font-size:11px; font-weight:600; color:var(--green); text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
+.sh h2 { font-family:var(--display); font-size:26px; font-weight:600; margin-bottom:6px; }
+.sh p  { font-size:13px; color:var(--t2); line-height:1.6; max-width:520px; }
+
+/* ══════════════ CARDS ══════════════ */
+.card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:22px 26px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.card-title {
+  font-size:11px; font-weight:700; color:var(--t3);
+  text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.card-title::before { content:''; width:3px; height:14px; background:var(--green); border-radius:2px; display:block; }
+
+/* ══════════════ FACTS GRID ══════════════ */
+.facts-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.fact-item {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px; border-radius:var(--r2);
+  border:2px solid var(--border); background:var(--s2);
+  cursor:pointer; transition:all .25s; user-select:none;
+}
+.fact-item:hover { border-color:rgba(26,107,60,.3); background:var(--green-l); }
+.fact-item.sel   { border-color:var(--green); background:var(--green-l); box-shadow:0 0 0 3px rgba(26,107,60,.1); }
+.fact-icon {
+  width:38px; height:38px; border-radius:10px; background:var(--bg2);
+  display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;
+}
+.fact-item.sel .fact-icon { background:rgba(26,107,60,.15); }
+.fact-name  { font-size:13px; font-weight:600; margin-bottom:2px; line-height:1.3; }
+.fact-unit  { font-size:11px; color:var(--t3); }
+.fact-check {
+  margin-left:auto; width:20px; height:20px; border-radius:5px;
+  border:2px solid var(--border2); background:#fff; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.fact-item.sel .fact-check { background:var(--green); border-color:var(--green); }
+
+/* ══════════════ QUICK ANALYSIS ══════════════ */
+.quick-section {
+  background:linear-gradient(135deg, var(--green) 0%, #0f4a29 100%);
+  border-radius:var(--r); padding:20px 24px; margin-bottom:16px;
+  position:relative; overflow:hidden;
+}
+.quick-section::before {
+  content:''; position:absolute; right:-20px; top:-20px;
+  width:120px; height:120px; border-radius:50%;
+  background:rgba(255,255,255,.05);
+}
+.quick-section::after {
+  content:''; position:absolute; right:60px; bottom:-30px;
+  width:80px; height:80px; border-radius:50%;
+  background:rgba(196,154,46,.1);
+}
+.quick-lbl { font-size:11px; font-weight:700; color:rgba(255,255,255,.65); text-transform:uppercase; letter-spacing:.1em; margin-bottom:10px; }
+.quick-title { font-family:var(--display); font-size:17px; color:#fff; margin-bottom:12px; }
+.quick-btns { display:flex; gap:8px; flex-wrap:wrap; position:relative; z-index:1; }
+.quick-btn {
+  padding:8px 16px; border-radius:20px;
+  border:1.5px solid rgba(255,255,255,.3); background:rgba(255,255,255,.1);
+  color:#fff; font-size:12px; font-family:var(--font); cursor:pointer;
+  transition:all .2s; font-weight:500; backdrop-filter:blur(5px);
+}
+.quick-btn:hover { background:rgba(255,255,255,.22); border-color:rgba(255,255,255,.5); }
+
+/* ══════════════ DIMENSIONS ══════════════ */
+.dims-grid { display:flex; flex-direction:column; gap:6px; }
+.dim-item {
+  border:2px solid var(--border); border-radius:var(--r2);
+  background:var(--s2); overflow:hidden; transition:border-color .2s;
+}
+.dim-item.sel { border-color:var(--green); background:#fff; }
+.dim-header { display:flex; align-items:center; gap:10px; padding:12px 16px; cursor:pointer; user-select:none; }
+.dim-header:hover { background:rgba(0,0,0,.02); }
+.dim-cb {
+  width:20px; height:20px; border-radius:5px; border:2px solid var(--border2);
+  background:#fff; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all .2s;
+}
+.dim-item.sel .dim-cb { background:var(--green); border-color:var(--green); }
+.dim-name { font-size:13px; font-weight:600; flex:1; }
+.dim-count {
+  font-size:10px; color:var(--t3); padding:3px 10px; border-radius:10px;
+  background:var(--bg2); border:1px solid var(--border); font-family:var(--mono);
+}
+.dim-filter { padding:0 16px 14px; border-top:1px solid var(--border); background:rgba(26,107,60,.02); }
+.dim-filter label { font-size:11px; font-weight:600; color:var(--t3); display:block; margin:10px 0 6px; text-transform:uppercase; letter-spacing:.06em; }
+.dim-select {
+  width:100%; padding:9px 12px; border-radius:var(--r2);
+  background:#fff; border:1.5px solid var(--border);
+  color:var(--text); font-family:var(--font); font-size:12px; appearance:none; cursor:pointer;
+}
+.dim-select:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px var(--green-l); }
+
+/* ══════════════ TAGS ══════════════ */
+.tag { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:500; margin:2px; }
+.tag.green { background:var(--green-l); color:var(--green); border:1px solid rgba(26,107,60,.2); }
+.tag.gold  { background:var(--gold-l);  color:var(--gold);  border:1px solid rgba(196,154,46,.2); }
+
+/* ══════════════ ACTIONS ══════════════ */
+.actions { display:flex; gap:10px; margin-top:24px; justify-content:flex-end; flex-wrap:wrap; align-items:center; }
+.btn-secondary {
+  padding:10px 22px; border-radius:var(--r2);
+  background:transparent; border:2px solid var(--border2);
+  color:var(--t2); font-family:var(--font); font-size:13px; font-weight:600; cursor:pointer;
+  transition:all .2s;
+}
+.btn-secondary:hover { border-color:var(--border2); background:var(--bg2); color:var(--text); }
+.btn-primary {
+  padding:10px 24px; border-radius:var(--r2);
+  background:var(--green); border:none;
+  color:#fff; font-family:var(--font); font-size:13px; font-weight:600; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; gap:8px;
+}
+.btn-primary:hover { background:var(--green-m); transform:translateY(-1px); box-shadow:0 6px 18px rgba(26,107,60,.3); }
+.btn-primary:disabled { background:var(--t3); transform:none; box-shadow:none; cursor:not-allowed; }
+.btn-gold {
+  padding:10px 24px; border-radius:var(--r2);
+  background:var(--gold); border:none;
+  color:#fff; font-family:var(--font); font-size:13px; font-weight:600; cursor:pointer;
+  transition:all .2s;
+}
+.btn-gold:hover { background:var(--gold-m); transform:translateY(-1px); }
+
+/* ══════════════ METRICS ══════════════ */
+.metrics-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.metric-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r); padding:16px 20px; box-shadow:var(--shadow);
+  border-left:4px solid var(--green);
+  animation:fadeUp .4s ease both;
+}
+.metric-card:nth-child(2) { border-left-color:var(--gold); animation-delay:.05s; }
+.metric-card:nth-child(3) { border-left-color:var(--blue); animation-delay:.1s; }
+.metric-card:nth-child(4) { border-left-color:var(--red);  animation-delay:.15s; }
+.metric-val { font-family:var(--display); font-size:22px; color:var(--green); margin-bottom:4px; font-weight:700; }
+.metric-card:nth-child(2) .metric-val { color:var(--gold); }
+.metric-card:nth-child(3) .metric-val { color:var(--blue); }
+.metric-card:nth-child(4) .metric-val { color:var(--red);  }
+.metric-lbl { font-size:11px; color:var(--t3); font-weight:500; line-height:1.4; }
+
+/* ══════════════ SQL BOX ══════════════ */
+.sql-toggle {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:11px 16px; border-radius:var(--r2); cursor:pointer;
+  background:var(--bg); border:1.5px solid var(--border); margin-bottom:8px;
+  transition:border-color .2s;
+}
+.sql-toggle:hover { border-color:var(--green); }
+.sql-toggle-lbl { font-size:12px; font-weight:600; color:var(--t2); display:flex; align-items:center; gap:8px; }
+.sql-dot { width:8px; height:8px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+.sql-body { display:none; }
+.sql-body.open { display:block; animation:fadeIn .2s ease; }
+.sql-code {
+  font-family:var(--mono); font-size:12px; line-height:1.75;
+  background:#1a1a18; color:#a8e6c4; padding:18px 20px;
+  border-radius:var(--r2); white-space:pre-wrap; overflow-x:auto;
+  border:1px solid rgba(255,255,255,.06); margin-bottom:10px;
+}
+
+/* ══════════════ TABLE ══════════════ */
+.table-wrap { overflow-x:auto; border-radius:var(--r2); border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+thead tr { background:var(--green); }
+th {
+  padding:11px 14px; text-align:left; color:rgba(255,255,255,.9);
+  font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  white-space:nowrap;
+}
+td { padding:10px 14px; color:var(--t2); border-bottom:1px solid var(--border); }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:nth-child(even) td { background:var(--s2); }
+tbody tr:hover td { background:var(--green-l); color:var(--text); }
+.td-num { font-family:var(--mono); font-size:12px; color:var(--green); text-align:right; font-weight:500; }
+
+/* ══════════════ EXPORT BAR ══════════════ */
+.export-bar {
+  display:flex; gap:8px; align-items:center;
+  padding:12px 0 0; border-top:1px solid var(--border); margin-top:14px; flex-wrap:wrap;
+}
+.btn-export {
+  padding:7px 14px; border-radius:var(--r2);
+  border:1.5px solid var(--border); background:#fff;
+  color:var(--t2); font-size:12px; font-family:var(--font); font-weight:500; cursor:pointer;
+  transition:all .2s; display:flex; align-items:center; gap:6px;
+}
+.btn-export:hover { border-color:var(--green); color:var(--green); background:var(--green-l); }
+.btn-export.pdf:hover { border-color:var(--gold); color:var(--gold); background:var(--gold-l); }
+.row-counter {
+  margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:500;
+  color:var(--green); background:var(--green-l); padding:4px 12px;
+  border-radius:20px; border:1px solid rgba(26,107,60,.2);
+}
+
+/* ══════════════ CHART ══════════════ */
+.chart-type-row { display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap; }
+.chart-type-btn {
+  padding:7px 16px; border-radius:20px;
+  border:1.5px solid var(--border); background:var(--s2);
+  color:var(--t2); font-size:12px; font-family:var(--font); font-weight:500; cursor:pointer;
+  transition:all .2s;
+}
+.chart-type-btn.active { border-color:var(--green); color:var(--green); background:var(--green-l); }
+.chart-controls { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+.ctrl-group { display:flex; flex-direction:column; gap:5px; min-width:180px; }
+.ctrl-lbl { font-size:11px; font-weight:600; color:var(--t3); text-transform:uppercase; letter-spacing:.06em; }
+.ctrl-select {
+  padding:9px 12px; border-radius:var(--r2);
+  background:#fff; border:1.5px solid var(--border);
+  color:var(--text); font-family:var(--font); font-size:12px; appearance:none; cursor:pointer;
+}
+.ctrl-select:focus { outline:none; border-color:var(--green); }
+.chart-box {
+  background:var(--s2); border:1px solid var(--border);
+  border-radius:var(--r); padding:20px; position:relative;
+}
+.chart-inner { height:280px; position:relative; }
+
+/* ══════════════ PIVOT ══════════════ */
+.pivot-controls { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+.pivot-wrap { overflow:auto; max-height:320px; border-radius:var(--r2); border:1px solid var(--border); }
+.pivot-table { border-collapse:collapse; min-width:400px; width:100%; font-size:12px; }
+.pivot-table th { padding:9px 12px; background:var(--green); color:rgba(255,255,255,.9); font-size:10px; text-align:left; white-space:nowrap; border:1px solid rgba(255,255,255,.1); }
+.pivot-table td { padding:8px 12px; border:1px solid var(--border); color:var(--t2); }
+.pivot-table .row-head { background:var(--green-l); color:var(--green); font-weight:600; }
+.pivot-table .total-row td { background:var(--green-l); font-weight:700; color:var(--green); }
+.pivot-table .num { font-family:var(--mono); font-size:11px; text-align:right; }
+.pivot-table .zero { color:var(--t3); }
+
+/* ══════════════ HISTORY ══════════════ */
+.history-item {
+  display:flex; align-items:center; gap:12px;
+  padding:13px 16px; border-radius:var(--r2);
+  border:1.5px solid var(--border); background:var(--s2); margin-bottom:8px;
+  transition:all .2s;
+}
+.history-item:hover { border-color:rgba(26,107,60,.3); background:var(--green-l); }
+.h-dot { width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0; }
+.h-name { font-size:13px; font-weight:600; flex:1; }
+.h-meta { font-size:11px; color:var(--t3); }
+.h-del { padding:5px 12px; border-radius:6px; border:1.5px solid rgba(192,57,43,.2); background:transparent; color:var(--red); font-size:11px; cursor:pointer; font-family:var(--font); font-weight:500; }
+.h-del:hover { background:var(--red-l); }
+
+/* ══════════════ ADMIN ══════════════ */
+.admin-table { width:100%; border-collapse:collapse; font-size:13px; }
+.admin-table th { padding:10px 14px; text-align:left; font-size:10px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--t3); border-bottom:2px solid var(--border); background:var(--bg); }
+.admin-table td { padding:11px 14px; border-bottom:1px solid var(--border); color:var(--t2); }
+.admin-table tr:hover td { background:var(--green-l); }
+.role-badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+.role-badge.admin    { background:var(--gold-l); color:var(--gold); border:1px solid rgba(196,154,46,.25); }
+.role-badge.decideur { background:var(--green-l); color:var(--green); border:1px solid rgba(26,107,60,.2); }
+.add-form { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.af-input, .af-select {
+  padding:10px 14px; background:var(--bg); border:1.5px solid var(--border);
+  border-radius:var(--r2); color:var(--text); font-family:var(--font); font-size:13px; appearance:none;
+}
+.af-input:focus, .af-select:focus { outline:none; border-color:var(--green); background:#fff; }
+
+/* ══════════════ LOADING / ERROR ══════════════ */
+.loading { display:flex; align-items:center; gap:10px; padding:28px; color:var(--t2); font-size:13px; }
+.spinner { width:20px; height:20px; border:2.5px solid var(--border); border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; flex-shrink:0; }
+.err-box { padding:14px 18px; background:var(--red-l); border:1.5px solid rgba(192,57,43,.2); border-radius:var(--r2); font-size:13px; color:var(--red); line-height:1.7; }
+.err-box pre { font-family:var(--mono); font-size:11px; margin-top:8px; white-space:pre-wrap; color:#a93226; background:rgba(0,0,0,.05); padding:8px; border-radius:6px; }
+
+/* ══════════════ TOAST ══════════════ */
+.toast {
+  position:fixed; bottom:24px; right:24px;
+  padding:13px 20px; border-radius:var(--r); background:var(--text);
+  color:#fff; font-size:13px; font-weight:500; z-index:9999;
+  transform:translateY(20px); opacity:0; transition:all .3s;
+  max-width:360px; line-height:1.5; box-shadow:var(--shadow2);
+  display:flex; align-items:center; gap:10px;
+}
+.toast.show { transform:translateY(0); opacity:1; }
+.toast.ok   { background:var(--green); }
+.toast.err  { background:var(--red); }
+.toast.warn { background:var(--gold); }
+.toast-icon { font-size:16px; flex-shrink:0; }
+
+/* ══════════════ MISC ══════════════ */
+.sep { height:1px; background:var(--border); margin:20px 0; }
+@media(max-width:700px){
+  .login-left{display:none;}
+  .login-right{width:100%;}
+  .facts-grid{grid-template-columns:1fr 1fr;}
+  .metrics-row{grid-template-columns:1fr 1fr;}
+  .pivot-controls{grid-template-columns:1fr;}
+  .add-form{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ LOGIN ════════════ -->
+<div class="login-page" id="login-page">
+  <div class="login-left">
+    <div class="login-left-pattern"></div>
+    <div class="login-brand">
+      <div class="login-brand-logo">DW</div>
+      <div class="login-brand-title">DataWarehouse<br>Décisionnel</div>
+      <div class="login-brand-sub">Plateforme d'analyse et d'aide à la décision pour le Sénégal</div>
+    </div>
+    <div class="login-stats">
+      <div>
+        <div class="login-stat-val" id="ls-faits">—</div>
+        <div class="login-stat-lbl">Faits en base</div>
+      </div>
+      <div>
+        <div class="login-stat-val">16</div>
+        <div class="login-stat-lbl">Dimensions</div>
+      </div>
+      <div>
+        <div class="login-stat-val">2016–2026</div>
+        <div class="login-stat-lbl">Période couverte</div>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-form">
+      <div class="login-form-title">Connexion</div>
+      <div class="login-form-sub">Accédez à votre espace décisionnel</div>
+      <div class="field"><label>Adresse e-mail</label><input type="email" id="l-email" placeholder="admin@dw.sn" autocomplete="email"></div>
+      <div class="field"><label>Mot de passe</label><input type="password" id="l-pw" placeholder="••••••••"></div>
+      <button class="btn-login" id="btn-login" onclick="doLogin()">Se connecter</button>
+      <div class="login-error" id="l-err"></div>
+      <div class="demo-accounts">
+        <div class="demo-lbl">Comptes de démonstration</div>
+        <div class="demo-btns">
+          <button class="demo-btn" onclick="fillDemo('admin@dw.sn','admin123')">⚙ Admin</button>
+          <button class="demo-btn" onclick="fillDemo('moussa@dw.sn','decideur123')">👤 Moussa</button>
+          <button class="demo-btn" onclick="fillDemo('fatou@dw.sn','decideur123')">👤 Fatou</button>
+        </div>
+      </div>
+      
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ APP ════════════ -->
+<div class="app" id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">DW</div>
+      <div>
+        <div class="topbar-name">DataWarehouse</div>
+        <div class="topbar-sub" id="hd-info">Chargement…</div>
+      </div>
+    </div>
+    <div class="topbar-center" id="topbar-steps">
+      <div class="tb-step active" id="ns0" onclick="tryNav(0)"><div class="tb-num">1</div><span>Faits</span></div>
+      <div class="tb-sep">›</div>
+      <div class="tb-step" id="ns1" onclick="tryNav(1)"><div class="tb-num">2</div><span>Dimensions</span></div>
+      <div class="tb-sep">›</div>
+      <div class="tb-step" id="ns2" onclick="tryNav(2)"><div class="tb-num">3</div><span>Résultats</span></div>
+      <div class="tb-sep">›</div>
+      <div class="tb-step" id="ns3" onclick="tryNav(3)"><div class="tb-num">4</div><span>Graphiques</span></div>
+      <div class="tb-sep">›</div>
+      <div class="tb-step" id="ns4" onclick="tryNav(4)"><div class="tb-num">5</div><span>Tableau croisé</span></div>
+      <div class="tb-sep">›</div>
+      <div class="tb-step" id="ns5" onclick="goTo(6)"><div class="tb-num">6</div><span>Historique</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="hd-avatar">?</div>
+        <div><div class="user-name" id="hd-name">—</div><div class="user-role" id="hd-role">—</div></div>
+      </div>
+      <span class="badge-admin" id="hd-badge-admin" style="display:none">Admin</span>
+      <button class="btn-icon" id="btn-admin" style="display:none" onclick="goTo(5)" title="Administration">⚙</button>
+      <button class="btn-icon danger" onclick="doLogout()" title="Déconnexion">⏻</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── SEC 0 : FAITS ── -->
+    <div class="sec active" id="sec0">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Étape 1 sur 5</div>
+          <h2>Choisissez vos indicateurs</h2>
+          <p>Sélectionnez un ou plusieurs faits quantitatifs. Les dimensions compatibles s'afficheront automatiquement.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Faits disponibles</div>
+        <div class="facts-grid" id="fg"></div>
+      </div>
+      <div class="quick-section">
+        <div class="quick-lbl">Démarrage rapide</div>
+        <div class="quick-title">Choisissez une analyse pré-configurée</div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="quick('ventes')">📈 Analyse des ventes</button>
+          <button class="quick-btn" onclick="quick('matieres')">🏭 Matières premières</button>
+          <button class="quick-btn" onclick="quick('livraisons')">🚚 Livraisons</button>
+          <button class="quick-btn" onclick="quick('population')">👥 Démographie</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-primary" onclick="valFaits()">Choisir les dimensions →</button>
+      </div>
+    </div>
+
+    <!-- ── SEC 1 : DIMS ── -->
+    <div class="sec" id="sec1">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Étape 2 sur 5</div>
+          <h2>Filtrez vos dimensions</h2>
+          <p>Seules les dimensions compatibles avec vos faits sont affichées. Utilisez les filtres pour cibler une valeur précise.</p>
+        </div>
+      </div>
+      <div class="card" style="padding:12px 22px"><div id="sel-tags"></div></div>
+      <div class="card">
+        <div class="card-title">Dimensions compatibles</div>
+        <div class="dims-grid" id="dg"></div>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="goTo(0)">← Retour</button>
+        <button class="btn-primary" id="btn-exec" onclick="valDims()">Exécuter la requête →</button>
+      </div>
+    </div>
+
+    <!-- ── SEC 2 : RÉSULTATS ── -->
+    <div class="sec" id="sec2">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Étape 3 sur 5</div>
+          <h2>Résultats du DataSet</h2>
+          <p>Requête exécutée sur la base SQLite3. Données réelles depuis l'entrepôt.</p>
+        </div>
+      </div>
+      <div class="metrics-row" id="mg"></div>
+      <div class="card">
+        <div class="sql-toggle" onclick="toggleSQL()">
+          <div class="sql-toggle-lbl"><div class="sql-dot"></div>Requête SQL générée &amp; exécutée</div>
+          <span id="sql-caret" style="font-size:12px;color:var(--t3);font-weight:500">▼ Afficher</span>
+        </div>
+        <div class="sql-body" id="sql-body"><pre class="sql-code" id="sql-box"></pre></div>
+        <div class="card-title">Dataset</div>
+        <div class="table-wrap"><table><thead id="rh"></thead><tbody id="rb"></tbody></table></div>
+        <div class="export-bar">
+          <button class="btn-export" onclick="exportCSV()">↓ Exporter CSV</button>
+          <button class="btn-export pdf" onclick="exportPDF()">↓ Rapport PDF</button>
+          <button class="btn-export" onclick="saveAnalysis()">★ Sauvegarder</button>
+          <div class="row-counter" id="rb-count">0 lignes</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="goTo(1)">← Modifier</button>
+        <button class="btn-secondary" onclick="goTo(3)">Graphiques</button>
+        <button class="btn-primary" onclick="goTo(4)">Tableau croisé →</button>
+      </div>
+    </div>
+
+    <!-- ── SEC 3 : GRAPHIQUES ── -->
+    <div class="sec" id="sec3">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Étape 4 sur 5</div>
+          <h2>Visualisation graphique</h2>
+          <p>Choisissez le type de graphique, la dimension et le fait à représenter.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Type de graphique</div>
+        <div class="chart-type-row">
+          <button class="chart-type-btn active" onclick="setCT('bar',this)">📊 Histogramme</button>
+          <button class="chart-type-btn" onclick="setCT('pie',this)">🥧 Camembert</button>
+          <button class="chart-type-btn" onclick="setCT('line',this)">📈 Courbe</button>
+          <button class="chart-type-btn" onclick="setCT('doughnut',this)">🍩 Anneau</button>
+          <button class="chart-type-btn" onclick="setCT('polarArea',this)">🎯 Polaire</button>
+        </div>
+        <div class="chart-controls">
+          <div class="ctrl-group">
+            <div class="ctrl-lbl">Dimension (axe X)</div>
+            <select id="c-dim" class="ctrl-select" onchange="renderChart()"></select>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-lbl">Fait (valeur)</div>
+            <select id="c-fact" class="ctrl-select" onchange="renderChart()"></select>
+          </div>
+        </div>
+        <div class="chart-box"><div class="chart-inner"><canvas id="myChart"></canvas></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="goTo(2)">← Résultats</button>
+        <button class="btn-primary" onclick="goTo(4)">Tableau croisé →</button>
+      </div>
+    </div>
+
+    <!-- ── SEC 4 : PIVOT ── -->
+    <div class="sec" id="sec4">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Étape 5 sur 5</div>
+          <h2>Tableau croisé dynamique</h2>
+          <p>Croisez deux dimensions avec un fait pour une vue matricielle complète.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Configuration</div>
+        <div class="pivot-controls">
+          <div class="ctrl-group"><div class="ctrl-lbl">Dimension en ligne</div><select id="p-row" class="ctrl-select" onchange="buildPivot()"></select></div>
+          <div class="ctrl-group"><div class="ctrl-lbl">Dimension en colonne</div><select id="p-col" class="ctrl-select" onchange="buildPivot()"></select></div>
+          <div class="ctrl-group"><div class="ctrl-lbl">Fait (valeur)</div><select id="p-fact" class="ctrl-select" onchange="buildPivot()"></select></div>
+        </div>
+        <div class="pivot-wrap"><table class="pivot-table" id="pivot"></table></div>
+        <div class="export-bar">
+          <button class="btn-export" onclick="exportPivotCSV()">↓ CSV Tableau croisé</button>
+          <button class="btn-export pdf" onclick="exportPDF()">↓ Rapport PDF</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn-secondary" onclick="goTo(3)">← Graphiques</button>
+        <button class="btn-primary" onclick="reset()">Nouvelle analyse</button>
+      </div>
+    </div>
+
+    <!-- ── SEC 5 : ADMIN ── -->
+    <div class="sec" id="sec5">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Administration</div>
+          <h2>Gestion des utilisateurs</h2>
+          <p>Créez et gérez les comptes décideurs.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Utilisateurs</div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Créé le</th><th>Actions</th></tr></thead>
+            <tbody id="user-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ajouter un utilisateur</div>
+        <div class="add-form">
+          <input class="af-input" id="af-prenom" placeholder="Prénom">
+          <input class="af-input" id="af-nom" placeholder="Nom">
+          <input class="af-input" id="af-email" placeholder="email@dw.sn" type="email">
+          <input class="af-input" id="af-pw" placeholder="Mot de passe" type="password">
+          <select class="af-select" id="af-role"><option value="decideur">Décideur</option><option value="admin">Admin</option></select>
+          <button class="btn-primary" onclick="addUser()">Créer l'utilisateur</button>
+        </div>
+      </div>
+      <div class="actions"><button class="btn-secondary" onclick="goTo(0)">← Retour à l'analyse</button></div>
+    </div>
+
+    <!-- ── SEC 6 : HISTORIQUE ── -->
+    <div class="sec" id="sec6">
+      <div class="sh">
+        <div class="sh-left">
+          <div class="sh-step">Historique</div>
+          <h2>Vos analyses récentes</h2>
+          <p>Les 30 dernières analyses enregistrées automatiquement.</p>
+        </div>
+      </div>
+      <div class="card" id="hist-wrap"><div class="loading"><div class="spinner"></div>Chargement…</div></div>
+      <div class="actions"><button class="btn-secondary" onclick="goTo(0)">← Nouvelle analyse</button></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon"></span><span id="toast-msg"></span></div>
+
+<script>
+// ════════════ CONFIG ════════════
+let API_PORT = localStorage.getItem('dw_port') || '8080';
+let API = 'http://localhost:' + API_PORT + '/api';
+
+// ════════════ STATE ════════════
+let token = localStorage.getItem('dw_token') || '';
+let currentUser = null, metaFaits = [], metaDims = {};
+let selFaits = [], selDims = [], selFilts = {};
+let dataset = [], sqlStr = '', metricsData = {};
+let chartInst = null, ctType = 'bar', curStep = 0;
+
+// ════════════ UTILS ════════════
+const $ = id => document.getElementById(id);
+const fmt = n => typeof n === 'number' ? Math.round(n).toLocaleString('fr-FR') : (n ?? '—');
+const PAL = ['#1a6b3c','#c49a2e','#1a4a7a','#c0392b','#2d9456','#8e44ad','#e67e22','#16a085'];
+const CK = '<svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4.5L4 7.5L10 1" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICONS = {qte_matiere:'⚗️', cout_matiere:'💰', nb_ventes:'🛒', montant_ventes:'💵', qte_livree:'🚚', population:'👥'};
+
+let toastTimer = null;
+function toast(msg, type, dur) {
+  type = type || 'ok'; dur = dur || 3500;
+  const icons = {ok:'✓', err:'✕', warn:'!'};
+  $('toast-icon').textContent = icons[type] || '✓';
+  $('toast-msg').textContent = msg;
+  $('toast').className = 'toast ' + type + ' show';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), dur);
+}
+
+// ════════════ PORT ════════════
+async function testPort(silent) {
+  const port = ($('port-input') && $('port-input').value) || API_PORT;
+  const st = $('port-st');
+  if (st) { st.className = 'port-st chk'; st.textContent = '…'; }
+  try {
+    const r = await fetch('http://localhost:' + port + '/api/health', {signal: AbortSignal.timeout(3000)});
+    if (r.ok) {
+      API_PORT = port; API = 'http://localhost:' + port + '/api';
+      localStorage.setItem('dw_port', port);
+      if (st) { st.className = 'port-st ok'; st.textContent = '✓ Connecté'; }
+      if (!silent) toast('Serveur Flask connecté — port ' + port);
+      // Charger les stats pour la page de login
+      try {
+        const h = await fetch(API + '/stats', {headers: token ? {'Authorization':'Bearer '+token} : {}});
+        if (h.ok) { const s = await h.json(); $('ls-faits').textContent = s.nb_faits?.toLocaleString('fr-FR') || '—'; }
+      } catch {}
+      return true;
+    }
+  } catch {}
+  if (st) { st.className = 'port-st err'; st.textContent = '✗ Hors ligne'; }
+  if (!silent) toast('Flask inaccessible sur le port ' + port + '. Lancez : python3 app.py', 'err', 5000);
+  return false;
+}
+
+// ════════════ API ════════════
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = {'Content-Type': 'application/json'};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  let response;
+  try {
+    response = await fetch(API + path, Object.assign({}, opts, {headers}));
+  } catch (e) {
+    const err = new Error('Erreur réseau — vérifiez que Flask tourne sur le port ' + API_PORT + '\n(python3 app.py --port ' + API_PORT + ')');
+    err.isNetwork = true; throw err;
+  }
+  let data;
+  try { data = await response.json(); } catch { throw new Error('Réponse invalide du serveur (HTTP ' + response.status + ')'); }
+  if (!response.ok) throw new Error(data.error || 'Erreur ' + response.status);
+  return data;
+}
+
+// ════════════ AUTH ════════════
+function fillDemo(email, pw) { $('l-email').value = email; $('l-pw').value = pw; }
+
+async function doLogin() {
+  const email = $('l-email').value.trim(), pw = $('l-pw').value;
+  $('l-err').textContent = '';
+  if (!email || !pw) { $('l-err').textContent = 'Email et mot de passe requis.'; return; }
+  const btn = $('btn-login'); btn.disabled = true; btn.textContent = 'Connexion…';
+  try {
+    const d = await api('/auth/login', {method:'POST', body: JSON.stringify({email, password:pw})});
+    token = d.token; currentUser = d.user;
+    localStorage.setItem('dw_token', token);
+    $('login-page').style.display = 'none';
+    $('app').classList.add('show');
+    await initApp();
+  } catch(e) {
+    $('l-err').innerHTML = e.message.replace(/\n/g,'<br>');
+  } finally { btn.disabled = false; btn.textContent = 'Se connecter'; }
+}
+$('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+async function doLogout() {
+  try { await api('/auth/logout', {method:'POST'}); } catch {}
+  token = ''; localStorage.removeItem('dw_token'); currentUser = null;
+  dataset = []; selFaits = []; selDims = []; selFilts = {};
+  if (chartInst) { chartInst.destroy(); chartInst = null; }
+  $('app').classList.remove('show'); $('login-page').style.display = 'flex'; goTo(0);
+}
+
+async function tryAutoLogin() {
+  if (!token) { testPort(true); return; }
+  try {
+    currentUser = await api('/auth/me');
+    $('login-page').style.display = 'none'; $('app').classList.add('show');
+    await initApp();
+  } catch { token = ''; localStorage.removeItem('dw_token'); testPort(true); }
+}
+
+// ════════════ INIT ════════════
+async function initApp() {
+  const initials = (currentUser.prenom[0] + currentUser.nom[0]).toUpperCase();
+  $('hd-avatar').textContent = initials;
+  $('hd-name').textContent = currentUser.prenom + ' ' + currentUser.nom;
+  $('hd-role').textContent = currentUser.role;
+  const isAdmin = currentUser.role === 'admin';
+  $('btn-admin').style.display = isAdmin ? '' : 'none';
+  $('hd-badge-admin').style.display = isAdmin ? '' : 'none';
+  try {
+    const [meta, stats] = await Promise.all([api('/meta'), api('/stats')]);
+    metaFaits = meta.faits; metaDims = meta.dims;
+    $('hd-info').textContent = 'SQLite3 · ' + stats.nb_faits.toLocaleString('fr-FR') + ' faits · ' + stats.nb_users + ' utilisateurs';
+    renderFaits();
+  } catch(e) { $('hd-info').textContent = 'Erreur serveur'; toast(e.message, 'err', 6000); }
+}
+
+// ════════════ FAITS ════════════
+function renderFaits() {
+  $('fg').innerHTML = metaFaits.map(f => {
+    const sel = selFaits.includes(f.id);
+    return '<div class="fact-item' + (sel?' sel':'') + '" onclick="togF(\'' + f.id + '\')">' +
+      '<div class="fact-icon">' + (ICONS[f.id]||'📊') + '</div>' +
+      '<div style="flex:1"><div class="fact-name">' + f.label + '</div><div class="fact-unit">' + f.unit + '</div></div>' +
+      '<div class="fact-check">' + (sel?CK:'') + '</div></div>';
+  }).join('');
+}
+
+function togF(id) {
+  const i = selFaits.indexOf(id);
+  i >= 0 ? selFaits.splice(i,1) : selFaits.push(id);
+  renderFaits();
+}
+
+function quick(type) {
+  const cfg = {
+    ventes:     {f:['nb_ventes','montant_ventes'], d:['region','produit','commercial','magasin']},
+    matieres:   {f:['qte_matiere','cout_matiere'], d:['matiere','usine','mois','region']},
+    livraisons: {f:['qte_livree'],                 d:['produit','magasin','semaine','region']},
+    population: {f:['population'],                 d:['sexe','niveau_etude','departement','commune']},
+  }[type];
+  if (!cfg) return;
+  selFaits = cfg.f; selDims = cfg.d; selFilts = {};
+  renderFaits(); valFaits();
+}
+
+function valFaits() {
+  if (!selFaits.length) { toast('Sélectionnez au moins un fait', 'err'); return; }
+  selDims = selDims.filter(id => metaDims[id]?.compat.some(c => selFaits.includes(c)));
+  goTo(1);
+}
+
+// ════════════ DIMS ════════════
+function renderDims() {
+  $('sel-tags').innerHTML = selFaits.map(id => {
+    const f = metaFaits.find(x => x.id === id);
+    return '<span class="tag green">' + (ICONS[id]||'') + ' ' + (f?.label||id) + '</span>';
+  }).join('');
+  const compat = Object.entries(metaDims).filter(([,m]) => m.compat.some(c => selFaits.includes(c)));
+  if (!compat.length) { $('dg').innerHTML = '<div style="color:var(--t3);padding:14px 0;font-size:13px">Aucune dimension compatible.</div>'; return; }
+  $('dg').innerHTML = compat.map(([id,m]) => {
+    const sel = selDims.includes(id), fv = selFilts[id] || 'all';
+    return '<div class="dim-item' + (sel?' sel':'') + '" id="di-' + id + '">' +
+      '<div class="dim-header" onclick="togD(\'' + id + '\')">' +
+      '<div class="dim-cb">' + (sel?CK:'') + '</div>' +
+      '<div class="dim-name">' + m.label + '</div>' +
+      '<div class="dim-count">' + m.values.length + ' valeurs</div></div>' +
+      (sel ? '<div class="dim-filter"><label>Filtrer par valeur</label>' +
+        '<select class="dim-select" onchange="setFilt(\'' + id + '\',this.value)">' +
+        '<option value="all"' + (fv==='all'?' selected':'') + '>— Toutes les valeurs —</option>' +
+        m.values.map(v => '<option value="' + v + '"' + (fv===v?' selected':'') + '>' + v + '</option>').join('') +
+        '</select></div>' : '') + '</div>';
+  }).join('');
+}
+
+function togD(id) {
+  const i = selDims.indexOf(id);
+  i >= 0 ? (selDims.splice(i,1), delete selFilts[id]) : selDims.push(id);
+  renderDims();
+}
+function setFilt(id, v) { selFilts[id] = v; }
+
+async function valDims() {
+  if (!selDims.length) { toast('Sélectionnez au moins une dimension', 'err'); return; }
+  const btn = $('btn-exec'); btn.disabled = true; btn.textContent = 'Exécution…';
+  goTo(2);
+  $('mg').innerHTML = '<div class="loading" style="grid-column:1/-1"><div class="spinner"></div>Exécution de la requête SQL…</div>';
+  $('rh').innerHTML = ''; $('rb').innerHTML = ''; $('rb-count').textContent = '…';
+  try {
+    const res = await api('/query', {method:'POST', body: JSON.stringify({faits:selFaits, dims:selDims, filtres:selFilts})});
+    dataset = res.dataset; sqlStr = res.sql; metricsData = res.metrics;
+    buildResults(res);
+    toast('✓ ' + res.count + ' ligne' + (res.count>1?'s':'') + ' chargées depuis SQLite3');
+  } catch(e) {
+    $('mg').innerHTML = '<div class="err-box" style="grid-column:1/-1"><strong>Erreur</strong><br>' + e.message.replace(/\n/g,'<br>') + '</div>';
+    toast('Erreur — voir les détails', 'err', 5000);
+    setTimeout(() => goTo(1), 3000);
+  } finally { btn.disabled = false; btn.textContent = 'Exécuter la requête →'; }
+}
+
+// ════════════ RESULTS ════════════
+function buildResults(res) {
+  const mcards = Object.entries(res.metrics).map(([,m]) =>
+    '<div class="metric-card"><div class="metric-val">' + fmt(m.total) + '</div><div class="metric-lbl">' + m.label + '<br>' + m.unit + '</div></div>'
+  );
+  mcards.push('<div class="metric-card"><div class="metric-val">' + res.count + '</div><div class="metric-lbl">Lignes<br>dataset</div></div>');
+  mcards.push('<div class="metric-card"><div class="metric-val">' + selDims.length + '</div><div class="metric-lbl">Dimensions<br>analysées</div></div>');
+  $('mg').innerHTML = mcards.join('');
+  $('rb-count').textContent = res.count + ' ligne' + (res.count>1?'s':'');
+  $('sql-box').textContent = res.sql || '';
+  if (!res.dataset || !res.dataset.length) {
+    $('rh').innerHTML = '<tr><th colspan="10" style="text-align:center;padding:20px">Aucun résultat</th></tr>'; return;
+  }
+  const keys = Object.keys(res.dataset[0]);
+  const dL = Object.fromEntries(Object.entries(metaDims).map(([k,v]) => [k,v.label]));
+  const fL = Object.fromEntries(metaFaits.map(f => [f.id,f.label]));
+  $('rh').innerHTML = '<tr>' + keys.map(k => '<th>' + (dL[k]||fL[k]||k) + '</th>').join('') + '</tr>';
+  $('rb').innerHTML = res.dataset.map(row =>
+    '<tr>' + keys.map(k => {
+      const v = row[k];
+      return typeof v==='number' ? '<td class="td-num">' + fmt(v) + '</td>' : '<td>' + (v??'—') + '</td>';
+    }).join('') + '</tr>'
+  ).join('');
+}
+
+function toggleSQL() {
+  const b = $('sql-body'), c = $('sql-caret');
+  b.classList.toggle('open');
+  c.textContent = b.classList.contains('open') ? '▲ Masquer' : '▼ Afficher';
+}
+
+// ════════════ EXPORT ════════════
+function exportCSV() {
+  if (!dataset.length) { toast('Aucune donnée à exporter', 'err'); return; }
+  const keys = Object.keys(dataset[0]);
+  const dL = Object.fromEntries(Object.entries(metaDims).map(([k,v]) => [k,v.label]));
+  const fL = Object.fromEntries(metaFaits.map(f => [f.id,f.label]));
+  const hdr = keys.map(k => dL[k]||fL[k]||k).join(';');
+  const rows = dataset.map(r => keys.map(k => r[k]??'').join(';'));
+  const blob = new Blob(['\ufeff'+[hdr,...rows].join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'dataset_dw_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
+  toast('CSV téléchargé');
+}
+
+function exportPivotCSV() {
+  const rows = [...document.querySelectorAll('#pivot tr')].map(tr =>
+    [...tr.querySelectorAll('th,td')].map(td => td.textContent.trim()).join(';')
+  ).join('\n');
+  const blob = new Blob(['\ufeff'+rows], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'pivot_dw_' + new Date().toISOString().slice(0,10) + '.csv'; a.click();
+  toast('Tableau croisé exporté');
+}
+
+async function exportPDF() {
+  if (!dataset.length) { toast('Exécutez d\'abord une requête', 'err'); return; }
+  const name = prompt('Nom du rapport :', 'Rapport d\'analyse DataWarehouse') || 'Rapport d\'analyse';
+  toast('Génération du PDF…', 'warn', 10000);
+  try {
+    const resp = await fetch(API+'/report/pdf', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body:JSON.stringify({dataset,metrics:metricsData,faits:selFaits,dims:selDims,filtres:selFilts,nom:name,sql:sqlStr})
+    });
+    if (!resp.ok) { const e = await resp.json().catch(()=>({error:'HTTP '+resp.status})); throw new Error(e.error); }
+    const blob = await resp.blob();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'rapport_dw_' + new Date().toISOString().slice(0,10) + '.pdf'; a.click();
+    toast('PDF téléchargé');
+  } catch(e) { toast('Erreur PDF : ' + e.message, 'err', 6000); }
+}
+
+async function saveAnalysis() {
+  if (!dataset.length) { toast('Aucune analyse à sauvegarder', 'err'); return; }
+  const name = prompt('Nom de cette analyse :'); if (!name) return;
+  try {
+    const hist = await api('/history');
+    if (hist.length) await api('/history/'+hist[0].id+'/rename', {method:'PUT', body:JSON.stringify({nom:name})});
+    toast('Sauvegardé : "' + name + '"');
+  } catch(e) { toast('Erreur : '+e.message, 'err'); }
+}
+
+// ════════════ CHART ════════════
+function buildChartSelectors() {
+  const dl = Object.entries(metaDims).filter(([id]) => selDims.includes(id));
+  const fl = metaFaits.filter(f => selFaits.includes(f.id));
+  $('c-dim').innerHTML  = dl.map(([id,m]) => '<option value="'+id+'">'+m.label+'</option>').join('');
+  $('c-fact').innerHTML = fl.map(f => '<option value="'+f.id+'">'+f.label+'</option>').join('');
+}
+
+function renderChart() {
+  const did = $('c-dim').value, fid = $('c-fact').value;
+  if (!did||!fid||!dataset.length) return;
+  const agg = {};
+  dataset.forEach(r => { const k = r[did]??'?'; agg[k] = (agg[k]||0)+(r[fid]||0); });
+  const labels = Object.keys(agg), vals = Object.values(agg);
+  const isPie = ['pie','doughnut','polarArea'].includes(ctType), isLine = ctType==='line';
+  if (chartInst) chartInst.destroy();
+  chartInst = new Chart($('myChart').getContext('2d'), {
+    type: ctType,
+    data: {labels, datasets:[{
+      label: metaFaits.find(f=>f.id===fid)?.label||fid, data:vals,
+      backgroundColor: isPie ? PAL : (isLine?'rgba(26,107,60,.12)':'#1a6b3c'),
+      borderColor: isPie?'#fff':(isLine?'#1a6b3c':'#1a6b3c'),
+      borderWidth: isPie?2:(isLine?2.5:0),
+      tension:0.4, fill:isLine, borderRadius:isLine?0:5,
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:isPie, position:'right', labels:{color:'#5a5a52', font:{family:'Plus Jakarta Sans'}, padding:14}},
+        tooltip:{
+          backgroundColor:'#1a1a18', borderColor:'rgba(255,255,255,.1)', borderWidth:1,
+          titleColor:'#fff', bodyColor:'#9a9a8e', padding:10,
+          callbacks:{label:ctx => '  '+Math.round(isPie?ctx.parsed:ctx.parsed.y).toLocaleString('fr-FR')}
+        }
+      },
+      scales: isPie?{}:{
+        x:{ticks:{color:'#9a9a8e',font:{family:'Plus Jakarta Sans',size:11}}, grid:{color:'rgba(0,0,0,.05)'}},
+        y:{beginAtZero:true, ticks:{color:'#9a9a8e',font:{family:'Plus Jakarta Sans',size:11},callback:v=>Math.round(v).toLocaleString('fr-FR')}, grid:{color:'rgba(0,0,0,.05)'}}
+      }
+    }
+  });
+}
+
+function setCT(t, el) {
+  document.querySelectorAll('.chart-type-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active'); ctType = t; renderChart();
+}
+
+// ════════════ PIVOT ════════════
+function buildPivotSelectors() {
+  const dl = Object.entries(metaDims).filter(([id]) => selDims.includes(id));
+  const fl = metaFaits.filter(f => selFaits.includes(f.id));
+  $('p-row').innerHTML  = dl.map(([id,m],i) => '<option value="'+id+'"'+(i===0?' selected':'')+'>'+m.label+'</option>').join('');
+  $('p-col').innerHTML  = dl.map(([id,m],i) => '<option value="'+id+'"'+(i===1?' selected':'')+'>'+m.label+'</option>').join('');
+  $('p-fact').innerHTML = fl.map(f => '<option value="'+f.id+'">'+f.label+'</option>').join('');
+  buildPivot();
+}
+
+function buildPivot() {
+  const rd=$('p-row').value, cd=$('p-col').value, fid=$('p-fact').value;
+  if (!rd||!cd||!fid||rd===cd) { $('pivot').innerHTML='<tr><td style="padding:14px;color:var(--t3);font-size:12px">Choisissez deux dimensions différentes.</td></tr>'; return; }
+  const rows=[...new Set(dataset.map(r=>r[rd]??'?'))].sort();
+  const cols=[...new Set(dataset.map(r=>r[cd]??'?'))].sort();
+  const agg={};
+  dataset.forEach(r=>{ const rk=r[rd]??'?',ck=r[cd]??'?'; if(!agg[rk])agg[rk]={}; agg[rk][ck]=(agg[rk][ck]||0)+(r[fid]||0); });
+  let html='<thead><tr><th>↓ / →</th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'<th>Total</th></tr></thead><tbody>';
+  const ct={}; cols.forEach(c=>ct[c]=0);
+  rows.forEach(rk=>{
+    const rt=cols.reduce((s,c)=>s+(agg[rk]?.[c]||0),0);
+    cols.forEach(c=>ct[c]+=(agg[rk]?.[c]||0));
+    html+='<tr><td class="row-head">'+rk+'</td>'+cols.map(c=>{const v=agg[rk]?.[c]||0;return'<td class="num'+(v===0?' zero':'')+'">'+fmt(v)+'</td>';}).join('')+'<td class="num" style="color:var(--green);font-weight:700">'+fmt(rt)+'</td></tr>';
+  });
+  const gt=cols.reduce((s,c)=>s+ct[c],0);
+  html+='<tr class="total-row"><td class="row-head">Total</td>'+cols.map(c=>'<td class="num">'+fmt(ct[c])+'</td>').join('')+'<td class="num">'+fmt(gt)+'</td></tr></tbody>';
+  $('pivot').innerHTML=html;
+}
+
+// ════════════ HISTORY ════════════
+async function loadHistory() {
+  const w = $('hist-wrap');
+  w.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement…</div>';
+  try {
+    const hist = await api('/history');
+    if (!hist.length) { w.innerHTML='<div style="color:var(--t3);font-size:13px;padding:14px 0">Aucune analyse enregistrée.</div>'; return; }
+    w.innerHTML = '<div class="card-title">30 dernières analyses</div>' + hist.map(h =>
+      '<div class="history-item"><div class="h-dot"></div>' +
+      '<div style="flex:1"><div class="h-name">'+h.nom_analyse+'</div>' +
+      '<div class="h-meta">'+h.nb_lignes+' lignes · '+((h.cree_le||'').slice(0,16).replace('T',' '))+'</div></div>' +
+      '<button class="h-del" onclick="delHist('+h.id+',this)">Supprimer</button></div>'
+    ).join('');
+  } catch(e) { w.innerHTML='<div class="err-box">'+e.message+'</div>'; }
+}
+
+async function delHist(id, btn) {
+  try { await api('/history/'+id,{method:'DELETE'}); btn.closest('.history-item').remove(); toast('Supprimé'); }
+  catch(e) { toast(e.message,'err'); }
+}
+
+// ════════════ ADMIN ════════════
+async function loadUsers() {
+  try {
+    const users = await api('/auth/users');
+    $('user-table').innerHTML = users.map(u =>
+      '<tr><td><strong>'+u.prenom+' '+u.nom+'</strong></td>' +
+      '<td style="font-size:12px;color:var(--t2)">'+u.email+'</td>' +
+      '<td><span class="role-badge '+u.role+'">'+u.role+'</span></td>' +
+      '<td style="font-size:12px">'+(u.actif?'✅ Actif':'🔴 Inactif')+'</td>' +
+      '<td style="font-size:11px;color:var(--t3)">'+((u.cree_le||'').slice(0,10))+'</td>' +
+      '<td><button class="btn-secondary" style="font-size:11px;padding:5px 12px" onclick="toggleUser('+u.id+','+(u.actif?0:1)+')">'+(u.actif?'Désactiver':'Activer')+'</button></td></tr>'
+    ).join('');
+  } catch(e) { toast(e.message,'err'); }
+}
+
+async function toggleUser(id, actif) {
+  try { await api('/auth/users/'+id,{method:'PUT',body:JSON.stringify({actif})}); await loadUsers(); toast('Mis à jour'); }
+  catch(e) { toast(e.message,'err'); }
+}
+
+async function addUser() {
+  const prenom=$('af-prenom').value.trim(), nom=$('af-nom').value.trim();
+  const email=$('af-email').value.trim(), pw=$('af-pw').value, role=$('af-role').value;
+  if (!prenom||!nom||!email||!pw) { toast('Tous les champs sont requis','err'); return; }
+  try {
+    await api('/auth/register',{method:'POST',body:JSON.stringify({prenom,nom,email,password:pw,role})});
+    $('af-prenom').value=$('af-nom').value=$('af-email').value=$('af-pw').value='';
+    await loadUsers(); toast(prenom+' '+nom+' créé avec succès');
+  } catch(e) { toast(e.message,'err'); }
+}
+
+// ════════════ NAVIGATION ════════════
+function goTo(n) {
+  document.querySelectorAll('.sec').forEach((s,i) => s.classList.toggle('active', i===n));
+  document.querySelectorAll('.tb-step').forEach((s,i) => {
+    s.classList.remove('active','done');
+    if (i===n) s.classList.add('active');
+    else if (i<n) s.classList.add('done');
+  });
+  curStep = n;
+  if (n===1) renderDims();
+  if (n===3 && dataset.length) { buildChartSelectors(); setTimeout(renderChart,80); }
+  if (n===4 && dataset.length) buildPivotSelectors();
+  if (n===5) loadUsers();
+  if (n===6) loadHistory();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function tryNav(n) { if (n < curStep || (dataset.length && n<=4)) goTo(n); }
+
+function reset() {
+  selFaits=[]; selDims=[]; selFilts={}; dataset=[]; sqlStr=''; metricsData={};
+  if (chartInst) { chartInst.destroy(); chartInst=null; }
+  renderFaits(); goTo(0);
+}
+
+// ════════════ BOOT ════════════
+if ($('port-input')) $('port-input').value = API_PORT;
+tryAutoLogin();
+</script>
+</body>
+</html>
